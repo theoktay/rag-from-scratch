@@ -32,7 +32,7 @@ def test_retrieval_metrics(searcher):
 def test_retrieval_grid_covers_every_combination(pages, embedder):
     items = [{"id": "a", "source": "KDV", "article": "30", "question": "binek otomobil"}]
     rows = retrieval_grid(pages, embedder, items, k=3, configs=[("article", 1500, 100), ("fixed", 300, 30)])
-    assert len(rows) == 6
+    assert len(rows) == 6  # configs given explicitly
     assert {r["chunking"] for r in rows} == {"article-1500/100", "fixed-300/30"}
 
 

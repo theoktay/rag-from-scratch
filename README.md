@@ -70,7 +70,8 @@ Any other `.pdf`, `.txt` or `.md` you drop there is indexed too.
 ## Evaluation
 
 The test set (`data/testset.jsonl`) has **50 questions**: 46 answerable from the two laws, each with a reference
-answer, the article that answers it and an evidence phrase from that article, plus 4 out-of-scope questions where
+answer, the article that answers it and an evidence phrase from that article (all 46 checked against the consolidated
+texts on mevzuat.gov.tr on 2026-11-30), plus 4 out-of-scope questions where
 the only correct behaviour is to say *"I couldn't find this in the sources."*
 `python -m rag check` verifies every expected article exists and contains its evidence phrase before anything is scored.
 
@@ -84,20 +85,32 @@ Results are written to `results/*.md` and copied below.
 
 ### Results
 
-> Not measured yet. These tables are filled from `results/` after running the commands above. No number appears
-> here that wasn't measured.
+**Retrieval, measured offline** (`results/retrieval_kdv_hashing.md`). Real KDV PDF from mevzuat.gov.tr, 24 KDV questions,
+**character n-gram hashing embedder** (lexical, no model download), k=5. A hit means a retrieved chunk is from the
+expected article *and* contains the evidence phrase.
 
-**Retrieval** (`results/retrieval.md`)
+| Chunking | Chunks | Search | hit@5 | MRR |
+|---|---:|---|---:|---:|
+| article-1500/150 | 193 | vector | 0.54 | 0.43 |
+| article-1500/150 | 193 | bm25 | 0.75 | 0.57 |
+| article-1500/150 | 193 | hybrid | 0.67 | 0.50 |
+| article-800/80 | 299 | bm25 | **0.83** | 0.63 |
+| article-800/80 | 299 | hybrid | 0.79 | 0.50 |
+| fixed-1000/100 | 197 | hybrid | 0.71 | 0.63 |
+| fixed-500/50 | 396 | bm25 | **0.83** | 0.62 |
+| fixed-500/50 | 396 | hybrid | 0.79 | **0.67** |
 
-| Chunking | Search | hit@5 | MRR |
-|---|---|---:|---:|
-| article-1500/150 | vector | – | – |
-| article-1500/150 | bm25 | – | – |
-| article-1500/150 | hybrid | – | – |
-| fixed-1000/100 | hybrid | – | – |
-| fixed-500/50 | hybrid | – | – |
+What this run says, and what it doesn't:
+- With a *lexical* embedder, BM25 is the strongest retriever, and the "vector" side of hybrid adds noise.
+  This baseline is what the multilingual-e5 run has to beat.
+- Smaller chunks help more than article boundaries do: 1,500-character article windows dilute the evidence. Splitting at
+  the article boundary still matters for **citations** (every chunk knows its article), so the next step is article-aware chunks of ~800 characters.
+- 24 questions is a small sample; one question is 0.04. Treat differences under ~0.1 as noise.
+- The first version of this metric only checked "chunk overlaps the expected article". That flattered fixed windows,
+  which often straddle two or three short articles, so the evidence phrase is now required as well.
 
-**Answers** (`results/answers.md`, `results/ragas.md`)
+**Still to run** (needs `ANTHROPIC_API_KEY` and the e5 model): the same grid with `EMBED_BACKEND=st` on both laws,
+then `make eval-answers` and `make eval-ragas`:
 
 | Metric | Value |
 |---|---:|
@@ -125,7 +138,7 @@ _To be written after the first full evaluation run: what I tried, what changed t
 ## Tests
 
 ```bash
-pytest          # 25 tests, offline: chunking, search, citations, evaluation, API
+pytest          # 26 tests, offline: chunking, search, citations, evaluation, API
 ```
 
 ## License

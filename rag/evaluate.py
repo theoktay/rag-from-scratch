@@ -32,7 +32,14 @@ def in_scope(items: list[dict]) -> list[dict]:
 
 
 def is_relevant(chunk: Chunk, item: dict) -> bool:
-    return chunk.source == item["source"] and item["article"] in chunk.articles
+    """The chunk is from the expected article AND contains the evidence phrase.
+
+    Requiring the phrase keeps the comparison fair: a fixed-size window that merely overlaps the right
+    article (and two neighbours) does not get credit unless it holds the text that answers the question.
+    """
+    if chunk.source != item["source"] or item["article"] not in chunk.articles:
+        return False
+    return not item.get("keyword") or normalize(item["keyword"]) in normalize(chunk.text)
 
 
 # ---------------------------------------------------------------- test set sanity check
@@ -81,7 +88,7 @@ def retrieval_grid(
     k: int = 5,
     configs: list[tuple[str, int, int]] | None = None,
 ) -> list[dict]:
-    configs = configs or [("article", 1500, 150), ("fixed", 1000, 100), ("fixed", 500, 50)]
+    configs = configs or [("article", 1500, 150), ("article", 800, 80), ("fixed", 1000, 100), ("fixed", 500, 50)]
     rows = []
     for strategy, size, overlap in configs:
         index = VectorIndex(embedder)

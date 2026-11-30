@@ -16,10 +16,12 @@ from itertools import groupby
 
 from .loader import Page
 
-# "Madde 1 –", "MADDE 32/A-", "Geçici Madde 2 –", "Ek Madde 1 –"
+# "Madde 1 –", "MADDE 32/A-", "Geçici Madde 2 –", "Ek Madde 1 –".
+# mevzuat.gov.tr texts sometimes break the line between "Madde" and the number ("Madde\n1 –") and use
+# non-breaking spaces, so whitespace after the keyword may include a newline.
 ARTICLE_RE = re.compile(
-    r"(?m)^[ \t]*(?P<prefix>(?:GEÇİCİ|Geçici|EK|Ek)[ \t]+)?(?:MADDE|Madde)[ \t]+"
-    r"(?P<num>\d+)(?:[ \t]*/[ \t]*(?P<letter>[A-ZÇĞİÖŞÜ]))?[ \t]*[-–—]"
+    r"(?m)^[^\S\n]*(?P<prefix>(?:GEÇİCİ|Geçici|EK|Ek)\s+)?(?:MADDE|Madde)\s+"
+    r"(?P<num>\d+)(?:\s*/\s*(?P<letter>[A-ZÇĞİÖŞÜ]))?\s*[-–—]"
 )
 
 

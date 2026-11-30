@@ -7,6 +7,13 @@ def test_article_regex_handles_statute_styles():
     assert labels == ["1", "32/A", "Geçici 1", "Ek 2"]
 
 
+def test_article_regex_survives_line_break_and_nbsp():
+    # Exactly how mevzuat.gov.tr renders KDV md. 1: the number is on the next line.
+    text = "Verginin konusunu teşkil eden işlemler:\n\nMadde\n1 – Türkiye'de\nMADDE\u00a012- (1) x"
+    labels = [article_label(m) for m in ARTICLE_RE.finditer(text)]
+    assert labels == ["1", "12"]
+
+
 def test_one_chunk_per_article_with_title_pulled_in(pages):
     chunks = chunk_by_article(pages, max_chars=5000, overlap=0)
     by_article = {(c.source, c.article): c for c in chunks if c.article}
