@@ -1,0 +1,13 @@
+services:
+  rag:
+    build: .
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data/raw:/app/data/raw
+      - ./index:/app/index
+      - ./results:/app/results
+      - hf-cache:/root/.cache/huggingface
+volumes:
+  hf-cache:

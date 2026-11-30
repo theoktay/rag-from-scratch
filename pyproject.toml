@@ -1,0 +1,19 @@
+[project]
+name = "rag-from-scratch"
+version = "0.1.0"
+description = "RAG over Turkish tax statutes (KDV 3065, KVK 5520): article-aware chunking, hybrid search, citations, evals"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501", "E731"]

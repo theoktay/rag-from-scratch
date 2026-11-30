@@ -1,0 +1,4 @@
+-r requirements.txt
+ragas==0.4.4
+langchain-anthropic>=1.0
+pandas>=2.0
